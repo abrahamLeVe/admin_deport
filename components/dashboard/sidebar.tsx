@@ -1,4 +1,3 @@
-// components/dashboard/sidebar.tsx
 "use client"
 
 import Link from "next/link"
@@ -74,9 +73,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       {/* Pie del sidebar */}
       <div className="border-t p-4">
-        <p className="text-xs text-muted-foreground">
-          Panel deportivo v1.0
-        </p>
+        <p className="text-xs text-muted-foreground">Panel deportivo v1.0</p>
       </div>
     </div>
   )

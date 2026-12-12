@@ -1,10 +1,9 @@
-// components/dashboard/nav-items.ts
 import {
-  CalendarDays,
+  ClipboardList,
+  Flag,
   LayoutDashboard,
   Settings,
-  Shield,
-  Trophy,
+  Timer,
   Users,
   type LucideIcon,
 } from "lucide-react"
@@ -17,9 +16,13 @@ export type NavItem = {
 
 export const dashboardNavItems: NavItem[] = [
   { title: "Resumen", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Torneos", href: "/dashboard/tournaments", icon: Trophy },
-  { title: "Equipos", href: "/dashboard/teams", icon: Shield },
-  { title: "Partidos", href: "/dashboard/matches", icon: CalendarDays },
-  { title: "Jugadores", href: "/dashboard/players", icon: Users },
+  { title: "Eventos", href: "/dashboard/events", icon: Flag },
+  {
+    title: "Inscripciones",
+    href: "/dashboard/registrations",
+    icon: ClipboardList,
+  },
+  { title: "Atletas", href: "/dashboard/athletes", icon: Users },
+  { title: "Resultados", href: "/dashboard/results", icon: Timer },
   { title: "Configuración", href: "/dashboard/settings", icon: Settings },
 ]

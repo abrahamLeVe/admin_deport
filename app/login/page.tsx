@@ -1,13 +1,13 @@
-import type { Metadata } from "next"
-import { Trophy } from "lucide-react"
+import type { Metadata } from "next";
+import { Trophy } from "lucide-react";
 
-import { LoginForm } from "@/components/login-form"
-import { ModeToggle } from "@/components/mode-toggle"
+import { LoginForm } from "@/components/login-form";
+import { ModeToggle } from "@/components/mode-toggle";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión | Admin Deport",
   description: "Acceso al panel de administración deportiva.",
-}
+};
 
 export default function LoginPage() {
   return (
@@ -32,8 +32,8 @@ export default function LoginPage() {
         </div>
 
         <p className="text-xs text-zinc-500">
-          © <CopyrightYear /> Admin Deport. Acceso restringido a
-          personal autorizado.
+          © <CopyrightYear /> Admin Deport. Acceso restringido a personal
+          autorizado.
         </p>
       </aside>
 
@@ -51,10 +51,9 @@ export default function LoginPage() {
         <LoginForm />
       </main>
     </div>
-  )
+  );
 }
 
 async function CopyrightYear() {
-  "use cache"
-  return <>{new Date().getFullYear()}</>
+  return <>{new Date().getFullYear()}</>;
 }

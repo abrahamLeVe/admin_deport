@@ -1,0 +1,59 @@
+import {
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core"
+
+export const eventDisciplineEnum = pgEnum("event_discipline", [
+  "running",
+  "atletismo",
+  "fondo",
+  "trail",
+  "duatlon",
+  "triatlon",
+  "caminata",
+])
+
+export const eventStatusEnum = pgEnum("event_status", [
+  "draft",
+  "published",
+  "closed",
+  "completed",
+  "cancelled",
+])
+
+export const events = pgTable("events", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  discipline: eventDisciplineEnum("discipline").notNull(),
+  eventDate: timestamp("event_date").notNull(),
+  location: text("location").notNull(),
+  description: text("description"),
+  status: eventStatusEnum("status").default("draft").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+})
+
+export const eventDistances = pgTable("event_distances", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  eventId: uuid("event_id")
+    .notNull()
+    .references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(), // Ej: "10K", "21K", "Sprint"
+  distanceKm: numeric("distance_km", { precision: 6, scale: 2 }),
+  elevationGainM: integer("elevation_gain_m").default(0).notNull(), // D+ para trail
+  price: numeric("price", { precision: 10, scale: 2 }).default("0.00").notNull(),
+  maxCapacity: integer("max_capacity"),
+  startTime: text("start_time"), // Ej: "07:00"
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+})
+
+export type Event = typeof events.$inferSelect
+export type NewEvent = typeof events.$inferInsert
+export type EventDistance = typeof eventDistances.$inferSelect
+export type NewEventDistance = typeof eventDistances.$inferInsert

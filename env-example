@@ -1,0 +1,2 @@
+SESSION_SECRET="your_session_secret_here"
+DATABASE_URL="postgresql://admin:your_database_password@localhost:5432/your_database_name"

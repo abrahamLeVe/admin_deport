@@ -1,4 +1,3 @@
-// db/seed.ts
 import bcrypt from "bcryptjs"
 import { config } from "dotenv"
 import { drizzle } from "drizzle-orm/node-postgres"

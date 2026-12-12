@@ -1,4 +1,3 @@
-// components/dashboard/header.tsx
 "use client"
 
 import { LogOut, Menu, User } from "lucide-react"

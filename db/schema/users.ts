@@ -1,4 +1,3 @@
-// db/schema/users.ts
 import { pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 
 export const userRoleEnum = pgEnum("user_role", ["admin", "staff"])

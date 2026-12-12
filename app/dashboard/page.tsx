@@ -1,17 +1,20 @@
-// app/dashboard/page.tsx
-import { CalendarDays, Shield, Trophy, Users } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { verifySession } from "@/lib/session"
-
-const stats = [
-  { title: "Torneos activos", value: "0", icon: Trophy },
-  { title: "Equipos inscritos", value: "0", icon: Shield },
-  { title: "Partidos programados", value: "0", icon: CalendarDays },
-  { title: "Jugadores registrados", value: "0", icon: Users },
-]
+import { ClipboardList, Flag, Timer, Users } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getEventsCount } from "@/db/queries/events";
+import { verifySession } from "@/lib/session";
 
 export default async function DashboardPage() {
-  const session = await verifySession()
+  const [session, totalEvents] = await Promise.all([
+    verifySession(),
+    getEventsCount(),
+  ]);
+
+  const stats = [
+    { title: "Eventos registrados", value: String(totalEvents), icon: Flag },
+    { title: "Inscripciones", value: "0", icon: ClipboardList },
+    { title: "Atletas", value: "0", icon: Users },
+    { title: "Resultados cargados", value: "0", icon: Timer },
+  ];
 
   return (
     <div className="space-y-6">
@@ -24,7 +27,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
-          const Icon = stat.icon
+          const Icon = stat.icon;
           return (
             <Card key={stat.title}>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -37,9 +40,9 @@ export default async function DashboardPage() {
                 <div className="text-2xl font-bold">{stat.value}</div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
     </div>
-  )
+  );
 }

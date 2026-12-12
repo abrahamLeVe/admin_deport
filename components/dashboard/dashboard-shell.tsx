@@ -1,4 +1,3 @@
-// components/dashboard/dashboard-shell.tsx
 "use client"
 
 import { useState, type ReactNode } from "react"
@@ -22,7 +21,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header user={user} onOpenMenu={() => setSidebarOpen(true)} />
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 lg:p-6">
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        </main>
       </div>
     </div>
   )

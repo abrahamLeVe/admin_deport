@@ -1,21 +1,23 @@
-import { Calendar, Flag, MapPin, Trash2 } from "lucide-react";
-import { deleteEventAction } from "@/app/dashboard/events/actions";
-import { CreateEventForm } from "@/components/dashboard/events/create-event-form";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getEvents } from "@/db/queries/events";
-import { DISCIPLINE_OPTIONS, STATUS_OPTIONS } from "@/db/schema/events-schema";
-import { Badge } from "@/components/ui/badge";
+import { Calendar, Flag, MapPin, Trash2 } from "lucide-react"
+import { deleteEventAction } from "@/app/dashboard/events/actions"
+import { CreateEventForm } from "@/components/dashboard/events/create-event-form"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { getEvents } from "@/db/queries/events"
+import { DISCIPLINE_OPTIONS, STATUS_OPTIONS } from "@/db/schema/events-schema"
+import { Badge } from "@/components/ui/badge"
+import Image from "next/image"
+import { getS3PublicUrl } from "@/lib/s3"
 
 const disciplineMap = Object.fromEntries(
-  DISCIPLINE_OPTIONS.map((item) => [item.value, item.label]),
-);
+  DISCIPLINE_OPTIONS.map((item) => [item.value, item.label])
+)
 const statusMap = Object.fromEntries(
-  STATUS_OPTIONS.map((item) => [item.value, item.label]),
-);
+  STATUS_OPTIONS.map((item) => [item.value, item.label])
+)
 
 export default async function EventsPage() {
-  const eventsList = await getEvents();
+  const eventsList = await getEvents()
 
   return (
     <div className="space-y-6">
@@ -50,69 +52,88 @@ export default async function EventsPage() {
             </Card>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              {eventsList.map((event) => (
-                <Card key={event.id}>
-                  <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                    <div className="space-y-1.5">
-                      <CardTitle className="text-base leading-snug">
-                        {event.name}
-                      </CardTitle>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge>
-                          {disciplineMap[event.discipline] ?? event.discipline}
-                        </Badge>
-                        <Badge
-                          variant={
-                            event.status === "published"
-                              ? "default"
-                              : "secondary"
-                          }
-                        >
-                          {statusMap[event.status] ?? event.status}
-                        </Badge>
+              {eventsList.map((event) => {
+                const coverUrl = getS3PublicUrl(
+                  event.bannerDesktopKey ?? event.coverSquareKey
+                )
+
+                return (
+                  <Card key={event.id} className="overflow-hidden pt-0">
+                    {coverUrl && (
+                      <div className="relative aspect-video w-full bg-muted">
+                        <Image
+                          src={coverUrl}
+                          alt={event.name}
+                          loading="eager"
+                          fill
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover"
+                        />
                       </div>
-                    </div>
-
-                    <form action={deleteEventAction}>
-                      <input type="hidden" name="id" value={event.id} />
-                      <Button
-                        type="submit"
-                        variant="ghost"
-                        size="icon"
-                        className="shrink-0 text-muted-foreground hover:text-destructive"
-                        aria-label="Eliminar evento"
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </form>
-                  </CardHeader>
-
-                  <CardContent className="space-y-2 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="size-4 shrink-0" />
-                      <span>
-                        {new Intl.DateTimeFormat("es-PE", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        }).format(event.eventDate)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="size-4 shrink-0" />
-                      <span>{event.location}</span>
-                    </div>
-                    {event.description && (
-                      <p className="line-clamp-2 pt-1 text-xs">
-                        {event.description}
-                      </p>
                     )}
-                  </CardContent>
-                </Card>
-              ))}
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
+                      <div className="space-y-1.5">
+                        <CardTitle className="text-base leading-snug">
+                          {event.name}
+                        </CardTitle>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Badge>
+                            {disciplineMap[event.discipline] ??
+                              event.discipline}
+                          </Badge>
+                          <Badge
+                            variant={
+                              event.status === "published"
+                                ? "default"
+                                : "secondary"
+                            }
+                          >
+                            {statusMap[event.status] ?? event.status}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <form action={deleteEventAction}>
+                        <input type="hidden" name="id" value={event.id} />
+                        <Button
+                          type="submit"
+                          variant="ghost"
+                          size="icon"
+                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          aria-label="Eliminar evento"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </form>
+                    </CardHeader>
+
+                    <CardContent className="space-y-2 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="size-4 shrink-0" />
+                        <span>
+                          {new Intl.DateTimeFormat("es-PE", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(event.eventDate)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="size-4 shrink-0" />
+                        <span>{event.location}</span>
+                      </div>
+                      {event.description && (
+                        <p className="line-clamp-2 pt-1 text-xs">
+                          {event.description}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )
+              })}
             </div>
           )}
         </div>
       </div>
     </div>
-  );
+  )
 }

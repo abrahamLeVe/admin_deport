@@ -34,10 +34,9 @@ export const createEventSchema = z.object({
     "caminata",
   ]),
   eventDate: z.string().min(1, "Selecciona la fecha del evento."),
-  location: z
-    .string()
-    .trim()
-    .min(2, "Ingresa el lugar o ciudad del evento."),
+  location: z.string().trim().min(2, "Ingresa el lugar o ciudad del evento."),
+  bannerDesktopKey: z.string().trim().optional(),
+  coverSquareKey: z.string().trim().optional(),
   description: z.string().trim().max(500).optional(),
   status: z
     .enum(["draft", "published", "closed", "completed", "cancelled"])

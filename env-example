@@ -1,2 +1,8 @@
 SESSION_SECRET="your_session_secret_here"
 DATABASE_URL="postgresql://admin:your_database_password@localhost:5432/your_database_name"
+
+# Configuración de Amazon S3 Storage
+AWS_ACCESS_KEY_ID=""
+AWS_SECRET_ACCESS_KEY=""
+AWS_REGION=""
+AWS_BUCKET_NAME=""

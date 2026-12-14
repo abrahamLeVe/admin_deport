@@ -34,6 +34,8 @@ export const events = pgTable("events", {
   eventDate: timestamp("event_date").notNull(),
   location: text("location").notNull(),
   description: text("description"),
+  bannerDesktopKey: text("banner_desktop_key"), // Portada 16:9 (carrusel desktop)
+  coverSquareKey: text("cover_square_key"), // Portada 1:1 (carrusel móvil y tarjetas)
   status: eventStatusEnum("status").default("draft").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -47,7 +49,9 @@ export const eventDistances = pgTable("event_distances", {
   name: text("name").notNull(), // Ej: "10K", "21K", "Sprint"
   distanceKm: numeric("distance_km", { precision: 6, scale: 2 }),
   elevationGainM: integer("elevation_gain_m").default(0).notNull(), // D+ para trail
-  price: numeric("price", { precision: 10, scale: 2 }).default("0.00").notNull(),
+  price: numeric("price", { precision: 10, scale: 2 })
+    .default("0.00")
+    .notNull(),
   maxCapacity: integer("max_capacity"),
   startTime: text("start_time"), // Ej: "07:00"
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -26,6 +26,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { DISCIPLINE_OPTIONS, STATUS_OPTIONS } from "@/db/schema/events-schema"
 import { AlertCircle, CheckCircle2, Loader2, Plus } from "lucide-react"
 import { useActionState, useEffect, useRef, useState } from "react"
+import { ImageUpload } from "@/components/dashboard/image-upload"
+import { Label } from "@/components/ui/label"
 
 const initialState: EventActionState = {}
 
@@ -38,11 +40,14 @@ export function CreateEventForm() {
   const [discipline, setDiscipline] = useState("running")
   const [status, setStatus] = useState("draft")
 
+  const [uploadResetKey, setUploadResetKey] = useState(0)
+
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset()
       setDiscipline("running")
       setStatus("draft")
+      setUploadResetKey((prev) => prev + 1)
     }
   }, [state.success])
 
@@ -196,6 +201,34 @@ export function CreateEventForm() {
                 disabled={isPending}
               />
             </Field>
+
+            <div className="space-y-3 pt-1">
+              <div className="space-y-1.5">
+                <Label htmlFor="bannerDesktopKey">Portada Desktop (16:9)</Label>
+                <ImageUpload
+                  key={`desktop-${uploadResetKey}`}
+                  name="bannerDesktopKey"
+                  folder="covers"
+                  aspect="video"
+                  label="Subir portada para carrusel desktop"
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="coverSquareKey">
+                  Portada Móvil / Tarjeta (1:1)
+                </Label>
+                <ImageUpload
+                  key={`square-${uploadResetKey}`}
+                  name="coverSquareKey"
+                  folder="covers"
+                  aspect="square"
+                  label="Subir portada cuadrada"
+                  disabled={isPending}
+                />
+              </div>
+            </div>
 
             <Button type="submit" className="w-full" disabled={isPending}>
               {isPending ? (

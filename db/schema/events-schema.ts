@@ -43,4 +43,99 @@ export const createEventSchema = z.object({
     .default("draft"),
 })
 
+export const createDistanceSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Ingresa un nombre (ej. 10K, 21K, Sprint).")
+    .max(60, "El nombre es demasiado largo."),
+  distanceKm: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (val) => !val || (!Number.isNaN(Number(val)) && Number(val) > 0),
+      "Ingresa una distancia válida en km."
+    ),
+  elevationGainM: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (val) => !val || (Number.isInteger(Number(val)) && Number(val) >= 0),
+      "El desnivel debe ser un número entero mayor o igual a 0."
+    ),
+  price: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val !== "" && !Number.isNaN(Number(val)) && Number(val) >= 0,
+      "Ingresa un precio válido (0 si es gratuito)."
+    ),
+  maxCapacity: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (val) => !val || (Number.isInteger(Number(val)) && Number(val) > 0),
+      "El cupo máximo debe ser mayor a 0."
+    ),
+  startTime: z.string().trim().max(10, "Hora inválida.").optional(),
+})
+
+export const CATEGORY_GENDER_OPTIONS = [
+  { label: "Mixto / General", value: "all" },
+  { label: "Varones", value: "male" },
+  { label: "Damas", value: "female" },
+]
+
+export const createCategorySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Ingresa el nombre de la categoría (ej. Libre, Máster A).")
+      .max(60, "El nombre es demasiado largo."),
+    gender: z.enum(["all", "male", "female"]).default("all"),
+    distanceId: z.string().trim().optional(),
+    minAge: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (val) =>
+          !val ||
+          (Number.isInteger(Number(val)) &&
+            Number(val) >= 0 &&
+            Number(val) <= 120),
+        "Ingresa una edad mínima válida (0–120)."
+      ),
+    maxAge: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (val) =>
+          !val ||
+          (Number.isInteger(Number(val)) &&
+            Number(val) >= 0 &&
+            Number(val) <= 120),
+        "Ingresa una edad máxima válida (0–120)."
+      ),
+  })
+  .refine(
+    (data) => {
+      if (data.minAge && data.maxAge) {
+        return Number(data.maxAge) >= Number(data.minAge)
+      }
+      return true
+    },
+    {
+      message: "La edad máxima debe ser mayor o igual a la mínima.",
+      path: ["maxAge"],
+    }
+  )
+
+export type CreateCategoryInput = z.infer<typeof createCategorySchema>
 export type CreateEventInput = z.infer<typeof createEventSchema>
+export type CreateDistanceInput = z.infer<typeof createDistanceSchema>

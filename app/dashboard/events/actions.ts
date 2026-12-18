@@ -1,10 +1,16 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createEvent, deleteEvent } from "@/db/queries/events"
+import {
+  createEvent,
+  deleteEvent,
+  getEventById,
+  getEventMedia,
+} from "@/db/queries/events"
 import { createEventSchema } from "@/db/schema/events-schema"
 import { verifySession } from "@/lib/session"
 import { z } from "zod"
+import { deleteS3Object } from "@/lib/s3"
 
 export type EventActionState = {
   success?: boolean
@@ -115,7 +121,34 @@ export async function deleteEventAction(formData: FormData) {
   const id = String(formData.get("id") ?? "")
   if (!id) return
 
+  // 1. Obtener el evento y su galería ANTES de borrar (por el ON DELETE CASCADE)
+  const [event, mediaItems] = await Promise.all([
+    getEventById(id),
+    getEventMedia(id),
+  ])
+
+  if (!event) return
+
+  // 2. Proteger el historial: no permitir borrado definitivo de eventos finalizados
+  // (Más adelante aquí también validaremos que no tenga inscripciones)
+  if (event.status === "completed") {
+    return
+  }
+
+  // 3. Recolectar todas las llaves de S3 asociadas al evento
+  const s3Keys = [
+    event.bannerDesktopKey,
+    event.coverSquareKey,
+    ...mediaItems.map((item) => item.s3Key),
+  ].filter((key): key is string => Boolean(key))
+
+  // 4. Borrar de PostgreSQL
   await deleteEvent(id)
+
+  // 5. Borrar todas las imágenes en S3 en paralelo
+  if (s3Keys.length > 0) {
+    await Promise.allSettled(s3Keys.map((key) => deleteS3Object(key)))
+  }
 
   revalidatePath("/dashboard")
   revalidatePath("/dashboard/events")

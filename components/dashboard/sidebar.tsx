@@ -43,7 +43,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       </div>
 
       {/* Navegación */}
-      <nav className="flex-1 space-y-1 p-3">
+      <nav className="flex-1 space-y-1 p-3 ">
         {dashboardNavItems.map((item) => {
           const isActive =
             item.href === "/dashboard"
@@ -81,7 +81,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <>
       {/* Sidebar fijo en escritorio */}
-      <aside className="hidden w-64 shrink-0 border-r bg-card lg:block">
+      <aside className="hidden w-64 shrink-0 border-r bg-card lg:block sticky top-0 h-screen">
         {navContent}
       </aside>
 

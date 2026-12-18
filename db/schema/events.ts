@@ -57,6 +57,30 @@ export const eventDistances = pgTable("event_distances", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 })
 
+export const categoryGenderEnum = pgEnum("category_gender", [
+  "all",
+  "male",
+  "female",
+])
+
+export const eventCategories = pgTable("event_categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  eventId: uuid("event_id")
+    .notNull()
+    .references(() => events.id, { onDelete: "cascade" }),
+  distanceId: uuid("distance_id").references(() => eventDistances.id, {
+    onDelete: "cascade",
+  }), // null = aplica a todas las distancias del evento
+  name: text("name").notNull(), // Ej: "Infantil", "Juvenil", "Libre", "Máster A", "Supermáster"
+  gender: categoryGenderEnum("gender").default("all").notNull(),
+  minAge: integer("min_age"),
+  maxAge: integer("max_age"),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+})
+
+export type EventCategory = typeof eventCategories.$inferSelect
+export type NewEventCategory = typeof eventCategories.$inferInsert
 export type Event = typeof events.$inferSelect
 export type NewEvent = typeof events.$inferInsert
 export type EventDistance = typeof eventDistances.$inferSelect

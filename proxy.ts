@@ -1,4 +1,3 @@
-// proxy.ts
 import { NextResponse, type NextRequest } from "next/server"
 import { decrypt, SESSION_COOKIE_NAME } from "@/lib/session"
 
@@ -15,7 +14,9 @@ export async function proxy(request: NextRequest) {
   // 1. Si entra a la raíz ("/")
   if (path === "/") {
     const destination = isAuthenticated ? "/dashboard" : "/login"
-    const response = NextResponse.redirect(new URL(destination, request.nextUrl))
+    const response = NextResponse.redirect(
+      new URL(destination, request.nextUrl)
+    )
 
     // Si traía una cookie vencida o inválida, la limpiamos
     if (cookie && !isAuthenticated) {

@@ -49,7 +49,7 @@ export function CreateEventForm() {
       setStatus("draft")
       setUploadResetKey((prev) => prev + 1)
     }
-  }, [state.success])
+  }, [state])
 
   return (
     <Card>

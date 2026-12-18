@@ -1,13 +1,14 @@
-import { Calendar, Flag, MapPin, Trash2 } from "lucide-react"
 import { deleteEventAction } from "@/app/dashboard/events/actions"
 import { CreateEventForm } from "@/components/dashboard/events/create-event-form"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getEvents } from "@/db/queries/events"
 import { DISCIPLINE_OPTIONS, STATUS_OPTIONS } from "@/db/schema/events-schema"
-import { Badge } from "@/components/ui/badge"
-import Image from "next/image"
 import { getS3PublicUrl } from "@/lib/s3"
+import { ArrowRight, Calendar, Flag, MapPin, Trash2 } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
 
 const disciplineMap = Object.fromEntries(
   DISCIPLINE_OPTIONS.map((item) => [item.value, item.label])
@@ -71,10 +72,15 @@ export default async function EventsPage() {
                         />
                       </div>
                     )}
-                    <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-                      <div className="space-y-1.5">
+                    <CardHeader className="flex flex-row items-start justify-between gap-2 pt-4">
+                      <div className="space-y-1.5 ">
                         <CardTitle className="text-base leading-snug">
-                          {event.name}
+                          <Link
+                            href={`/dashboard/events/${event.id}`}
+                            className="hover:underline"
+                          >
+                            {event.name}
+                          </Link>
                         </CardTitle>
                         <div className="flex flex-wrap gap-1.5">
                           <Badge>
@@ -122,10 +128,19 @@ export default async function EventsPage() {
                         <span>{event.location}</span>
                       </div>
                       {event.description && (
-                        <p className="line-clamp-2 pt-1 text-xs">
+                        <p className="line-clamp-2 pt-1 text-sm">
                           {event.description}
                         </p>
                       )}
+                      <div className="pt-2">
+                        <Link
+                          href={`/dashboard/events/${event.id}`}
+                          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                        >
+                          Gestionar distancias y galería
+                          <ArrowRight className="size-3.5" />
+                        </Link>
+                      </div>
                     </CardContent>
                   </Card>
                 )
